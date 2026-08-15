@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_boson_pricelist_bulk_update_xlsx_wizard_form" model="ir.ui.view">
+        <field name="name">boson.pricelist.bulk.update.xlsx.wizard.form</field>
+        <field name="model">boson.pricelist.bulk.update.xlsx.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button
+                        name="action_validate_file"
+                        type="object"
+                        string="Validar archivo"
+                        class="btn-primary"
+                        invisible="state != 'upload'"
+                    />
+                    <button
+                        name="action_import"
+                        type="object"
+                        string="Confirmar importación"
+                        class="btn-primary"
+                        invisible="state != 'preview'"
+                    />
+                    <button
+                        name="action_back"
+                        type="object"
+                        string="Volver a cargar archivo"
+                        invisible="state != 'preview'"
+                    />
+                </header>
+                <sheet>
+                    <group invisible="state != 'upload'">
+                        <field name="filename" invisible="1"/>
+                        <field name="file_data" filename="filename" string="Archivo Excel"/>
+                        <button
+                            name="action_download_template"
+                            type="object"
+                            string="Descargar plantilla"
+                            class="btn-link"
+                        />
+                    </group>
+                    <group invisible="state != 'preview'">
+                        <field name="preview_count" string="Filas a aplicar"/>
+                    </group>
+                    <field name="preview_line_ids" invisible="state != 'preview'">
+                        <list>
+                            <field name="row_number"/>
+                            <field name="sku"/>
+                            <field name="product_id"/>
+                            <field name="pricelist_id"/>
+                            <field name="current_price"/>
+                            <field name="new_price"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_boson_pricelist_bulk_update_xlsx_wizard" model="ir.actions.act_window">
+        <field name="name">Importar precios desde Excel</field>
+        <field name="res_model">boson.pricelist.bulk.update.xlsx.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_boson_pricelist_bulk_update_xlsx_wizard"
+        name="Importar precios desde Excel"
+        parent="sale.product_menu_catalog"
+        action="action_boson_pricelist_bulk_update_xlsx_wizard"
+        sequence="51"
+    />
+</odoo>

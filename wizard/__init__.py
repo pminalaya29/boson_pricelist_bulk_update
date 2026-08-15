@@ -1,0 +1,2 @@
+from . import boson_pricelist_bulk_update_wizard
+from . import boson_pricelist_bulk_update_xlsx_wizard
