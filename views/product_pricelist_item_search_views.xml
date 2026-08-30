@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Agrega producto/variante como criterio de búsqueda: la vista base de Odoo
+         solo permite filtrar por pricelist/compañía/moneda, sin forma de teclear un
+         SKU o nombre para encontrar una regla entre miles. -->
+    <record id="product_pricelist_item_view_search_inherit_boson" model="ir.ui.view">
+        <field name="name">product.pricelist.item.search.boson.bulk</field>
+        <field name="model">product.pricelist.item</field>
+        <field name="inherit_id" ref="product.product_pricelist_item_view_search"/>
+        <field name="arch" type="xml">
+            <field name="pricelist_id" position="before">
+                <field name="product_tmpl_id" string="Producto"/>
+                <field name="product_id" string="Variante" groups="product.group_product_variant"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="boson_product_pricelist_item_search_list_view" model="ir.ui.view">
+        <field name="name">product.pricelist.item.list.boson.bulk.search</field>
+        <field name="model">product.pricelist.item</field>
+        <field name="arch" type="xml">
+            <list string="Reglas de precio" editable="bottom">
+                <field name="product_tmpl_id" string="Producto" options="{'no_create_edit': 1, 'no_open': 1}"/>
+                <field
+                    name="product_id"
+                    string="Variante"
+                    groups="product.group_product_variant"
+                    options="{'no_create_edit': 1, 'no_open': 1}"
+                />
+                <field name="compute_price" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field
+                    name="fixed_price"
+                    string="Precio"
+                    widget="monetary"
+                    options="{'currency_field': 'currency_id'}"
+                    readonly="compute_price != 'fixed'"
+                />
+                <field name="min_quantity"/>
+                <field name="date_start" optional="hide"/>
+                <field name="date_end" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_boson_pricelist_item_search" model="ir.actions.act_window">
+        <field name="name">Buscar reglas de precio</field>
+        <field name="res_model">product.pricelist.item</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="boson_product_pricelist_item_search_list_view"/>
+        <field name="search_view_id" ref="product.product_pricelist_item_view_search"/>
+        <field name="domain">[('pricelist_id', '=', active_id)]</field>
+        <field name="context">{'default_pricelist_id': active_id}</field>
+    </record>
+
+    <record id="boson_product_pricelist_view_form_search_button" model="ir.ui.view">
+        <field name="name">product.pricelist.form.search.button.boson.bulk</field>
+        <field name="model">product.pricelist</field>
+        <field name="inherit_id" ref="product.product_pricelist_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='pricelist_rules']/field[@name='item_ids']" position="before">
+                <button
+                    name="%(boson_pricelist_bulk_update.action_boson_pricelist_item_search)d"
+                    type="action"
+                    string="Buscar en todas las reglas"
+                    class="btn-secondary mb-2"
+                    invisible="not id"
+                />
+            </xpath>
+        </field>
+    </record>
+</odoo>

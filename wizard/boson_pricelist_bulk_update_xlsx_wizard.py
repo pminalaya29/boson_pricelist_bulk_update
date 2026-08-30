@@ -337,7 +337,7 @@ class BosonPricelistBulkUpdateXlsxWizard(models.TransientModel):
         result = self.env["product.pricelist.item"]._boson_bulk_apply_price_updates(lines)
         message = _(
             "Importación completada: %(updated)s modificado(s), %(created)s creado(s), "
-            "%(unchanged)s sin cambio.",
+            "%(removed)s eliminado(s) (coincidían con catálogo), %(unchanged)s sin cambio.",
             **result,
         )
         return {
