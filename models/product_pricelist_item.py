@@ -1,10 +1,18 @@
-from odoo import _, api, models
+from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools.float_utils import float_compare
 
 
 class ProductPricelistItem(models.Model):
     _inherit = "product.pricelist.item"
+
+    # Default a 1 en vez del 0 estándar de Odoo: en este sistema una regla con
+    # min_quantity=0 no siempre se aplica bien en las sedes (el 0 debería
+    # significar "sin mínimo", pero el receptor de la sede parece tratarlo como
+    # "sin regla"). No se expone en el wizard/Excel a propósito — se aplica solo
+    # como valor por defecto, silencioso, para cualquier regla de precio fijo
+    # que se cree (aquí o en la pricelist directamente).
+    min_quantity = fields.Float(default=1.0)
 
     @api.constrains("compute_price", "fixed_price", "product_id", "product_tmpl_id", "applied_on")
     def _check_boson_fixed_price_not_redundant(self):
@@ -54,6 +62,9 @@ class ProductPricelistItem(models.Model):
         redundante). Solo se toca así una regla de precio fijo simple — si
         alguien armó a mano una regla de porcentaje/fórmula que hoy coincide
         con el catálogo, se deja intacta.
+
+        Toda regla creada o actualizada aquí queda con min_quantity=1 (ver
+        el default del campo arriba) — nunca en 0.
 
         Devuelve {"created": n, "updated": n, "unchanged": n, "removed": n}.
         """
@@ -109,12 +120,18 @@ class ProductPricelistItem(models.Model):
                     continue
 
                 if item:
-                    if item.compute_price == "fixed" and float_compare(
+                    price_ok = item.compute_price == "fixed" and float_compare(
                         item.fixed_price, new_price, precision_digits=price_digits
-                    ) == 0:
+                    ) == 0
+                    qty_ok = float_compare(item.min_quantity, 1.0, precision_digits=price_digits) == 0
+                    if price_ok and qty_ok:
                         unchanged += 1
                         continue
-                    item.write({"compute_price": "fixed", "fixed_price": new_price})
+                    item.write({
+                        "compute_price": "fixed",
+                        "fixed_price": new_price,
+                        "min_quantity": 1.0,
+                    })
                     updated += 1
                 else:
                     to_create.append({
@@ -123,6 +140,7 @@ class ProductPricelistItem(models.Model):
                         "product_tmpl_id": product.product_tmpl_id.id,
                         "compute_price": "fixed",
                         "fixed_price": new_price,
+                        "min_quantity": 1.0,
                     })
 
         if to_remove:

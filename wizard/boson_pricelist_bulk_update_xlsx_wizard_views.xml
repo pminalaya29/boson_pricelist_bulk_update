@@ -5,28 +5,6 @@
         <field name="model">boson.pricelist.bulk.update.xlsx.wizard</field>
         <field name="arch" type="xml">
             <form>
-                <header>
-                    <button
-                        name="action_validate_file"
-                        type="object"
-                        string="Validar archivo"
-                        class="btn-primary"
-                        invisible="state != 'upload'"
-                    />
-                    <button
-                        name="action_import"
-                        type="object"
-                        string="Confirmar importación"
-                        class="btn-primary"
-                        invisible="state != 'preview'"
-                    />
-                    <button
-                        name="action_back"
-                        type="object"
-                        string="Volver a cargar archivo"
-                        invisible="state != 'preview'"
-                    />
-                </header>
                 <sheet>
                     <group invisible="state != 'upload'">
                         <field name="filename" invisible="1"/>
@@ -52,6 +30,30 @@
                         </list>
                     </field>
                 </sheet>
+                <footer>
+                    <button
+                        name="action_validate_file"
+                        type="object"
+                        string="Validar archivo"
+                        class="btn-primary"
+                        invisible="state != 'upload'"
+                    />
+                    <button
+                        name="action_import"
+                        type="object"
+                        string="Confirmar importación"
+                        class="btn-primary"
+                        invisible="state != 'preview'"
+                    />
+                    <button
+                        name="action_back"
+                        type="object"
+                        string="Volver a cargar archivo"
+                        class="btn-secondary"
+                        invisible="state != 'preview'"
+                    />
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                </footer>
             </form>
         </field>
     </record>
